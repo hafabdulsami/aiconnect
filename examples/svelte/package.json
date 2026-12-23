@@ -1,0 +1,24 @@
+{
+  "name": "@tensorpass/example-svelte",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4606 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4606 --strictPort",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@tensorpass/aiconnect": "0.1.26",
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@types/node": "^24.19.2",
+    "svelte-check": "^4.0.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.6"
+  }
+}
