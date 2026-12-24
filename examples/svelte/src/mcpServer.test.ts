@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { finalAnswer, McpToolSource, runConversation } from '@tensorpass/aiconnect';
+import { McpToolSource, runConversation } from '@tensorpass/aiconnect';
 import type { ProviderSession } from '@tensorpass/aiconnect';
+import { createAnswerStream } from './answerStream.ts';
 import { handleMcp } from './mcpServer.ts';
 
 test('the conversation discovers the catalog, executes its MCP tool and streams an answer', async (t) => {
@@ -19,7 +20,8 @@ test('the conversation discovers the catalog, executes its MCP tool and streams 
   const address = server.address();
   assert.ok(address && typeof address === 'object');
   const tools = new McpToolSource(`http://127.0.0.1:${address.port}/api/mcp`);
-  const deltas: string[] = [];
+  let answer = '';
+  const stream = createAnswerStream((text) => { answer = text; });
   const results: string[] = [];
 
   // Script the model to keep the test independent of an AI account and provider availability.
@@ -39,10 +41,11 @@ test('the conversation discovers the catalog, executes its MCP tool and streams 
         };
       }
       assert.deepEqual(offered?.map(({ name }) => name), ['list_books']);
+      onText?.('Let me check the catalog.');
       return {
         message: {
           role: 'assistant',
-          content: '',
+          content: 'Let me check the catalog.',
           toolCalls: [{ id: 'catalog', name: 'list_books', arguments: {} }],
         },
         model: 'test',
@@ -55,10 +58,12 @@ test('the conversation discovers the catalog, executes its MCP tool and streams 
     session,
     tools,
     messages: [{ role: 'user', content: 'Which books are available?' }],
-    onText: (delta) => deltas.push(delta),
+    onText: stream.onText,
+    onToolCall: stream.onToolCall,
     onToolResult: (call, result) => results.push(`${call.name}: ${result}`),
   });
   assert.deepEqual(results, ['list_books: The Glass Orchard (BK-104), The Quiet Atlas (BK-207)']);
-  assert.deepEqual(deltas, ['Try ', 'The Glass Orchard.']);
-  assert.equal(finalAnswer(messages)?.content, 'Try The Glass Orchard.');
+  assert.equal(answer, 'Let me check the catalog.\n\nTry The Glass Orchard.');
+  stream.finish(messages);
+  assert.equal(answer, 'Let me check the catalog.\n\nTry The Glass Orchard.');
 });

@@ -66,6 +66,10 @@ assert.equal(root.private, true, 'The workspace root must never be published');
 if (process.env.GITHUB_REF?.startsWith('refs/tags/')) {
   assert.equal(process.env.GITHUB_REF, `refs/tags/v${root.version}`, 'Release tag must match package versions');
 }
+// The private Svelte example uses the same SDK version as the public packages.
+const svelteExample = await readJson('examples/svelte/package.json');
+assert.equal(svelteExample.dependencies['@tensorpass/aiconnect'], root.version,
+  'examples/svelte: mismatched dependency @tensorpass/aiconnect');
 for (const folder of PACKAGES) {
   const manifest = await readJson(`packages/${folder}/package.json`);
   checkMetadata({ manifest, folder, version: root.version });

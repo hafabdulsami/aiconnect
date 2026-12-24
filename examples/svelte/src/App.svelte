@@ -1,8 +1,9 @@
 <!-- Connect to AI Wallet and stream a single question using the local book catalog. -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { AiConnect, McpToolSource, finalAnswer, runConversation } from '@tensorpass/aiconnect';
+  import { AiConnect, McpToolSource, runConversation } from '@tensorpass/aiconnect';
   import type { ConnectionState } from '@tensorpass/aiconnect';
+  import { createAnswerStream } from './answerStream.ts';
   import { MCP_PATH } from './mcpPath.ts';
 
   const client = new AiConnect();
@@ -47,6 +48,7 @@
     toolResult = '';
     error = '';
     try {
+      const stream = createAnswerStream((text) => { answer = text; });
       const messages = await runConversation({
         session: connection.session,
         messages: [
@@ -54,10 +56,11 @@
           { role: 'user', content: prompt },
         ],
         tools,
-        onText: (delta) => { answer += delta; },
+        onText: stream.onText,
+        onToolCall: stream.onToolCall,
         onToolResult: (call, result) => { toolResult = `${call.name}: ${result}`; },
       });
-      answer = finalAnswer(messages)?.content || answer;
+      stream.finish(messages);
     } catch (cause) {
       showError(cause);
     } finally {

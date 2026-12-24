@@ -1,6 +1,6 @@
 # Releasing the SDK
 
-The four public packages share one version. The workspace root and the demo are private.
+The four public packages share one version. The workspace root, the demo and the Svelte example are private.
 
 ## npm authentication
 
@@ -17,7 +17,7 @@ npm trust github @tensorpass/aiconnect-elements --repo tensorpass/aiconnect --fi
 
 ## Version and validate
 
-1. Update the root, demo and four package versions, their internal dependency versions, the `version` of each `mcp-registry/*.server.json` record, and `package-lock.json` together. Published versions cannot be replaced. `npm run release:check` stops at a record whose version differs from the root's.
+1. Update the root, demo and four package versions, their internal dependency versions, the `@tensorpass/aiconnect` dependency in `examples/svelte/package.json`, the `version` of each `mcp-registry/*.server.json` record, and `package-lock.json` together. Published versions cannot be replaced. `npm run release:check` stops at a Svelte example dependency or a registry record whose version differs from the root's.
 2. Run `npm ci`, `npm audit --audit-level=high`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` and `npm run release:check`.
 3. Check the packed packages in a fresh consumer, including the `aiconnect` CLI, Node imports, React and the Web Components bundles.
 4. Commit and push to `main`, and wait for CI to pass. A manual run of `publish.yml` on `main` also validates without publishing.
